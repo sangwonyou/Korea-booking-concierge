@@ -261,16 +261,42 @@
     display: flex; gap: 9px; align-items: flex-start; max-width: 760px;
   }
   .pricing-note svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--accent); }
+  .pricing-note a { text-decoration: underline; text-underline-offset: 2px; }
 
   /* ---------- How It Works ---------- */
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; }
   .step-num {
     width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #fff;
     font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
   }
   .step h3 { font-size: 18.5px; margin: 0 0 8px; letter-spacing: -.01em; }
   .step p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .step-tag {
+    align-self: flex-start; margin: 14px 0 0; font-size: 11.5px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--accent); background: var(--accent-soft);
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .pay-panel {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px;
+    margin-top: 24px; padding: 22px 24px; scroll-margin-top: 84px;
+    background: var(--card); border: 1.5px solid var(--navy); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .pay-panel-icon {
+    width: 46px; height: 46px; flex: none; border-radius: 14px;
+    background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center;
+  }
+  .pay-panel-icon svg { width: 24px; height: 24px; }
+  .pay-panel-copy { flex: 1 1 300px; min-width: 0; }
+  .pay-panel-copy strong { display: block; font-size: 17px; margin-bottom: 4px; }
+  .pay-panel-copy p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+  .pay-panel-copy code {
+    font-family: var(--mono); font-size: 13.5px; background: var(--paper-2);
+    border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px;
+  }
+  .pay-panel .btn { flex: none; }
+  .pay-panel-copy a, .pricing-note a, .note a, .preview-foot a { color: var(--accent); font-weight: 600; }
 
   /* ---------- Important Notes ---------- */
   .notes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
@@ -379,6 +405,7 @@
     .hero-visual { padding: 8px 0 4px; }
     .ticket-back, .float-chip { display: none; }
     .cards-3, .pricing-grid, .steps { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: repeat(2, 1fr); }
     .price-card.featured { transform: none; }
     .notes-grid { grid-template-columns: 1fr; }
     .section { padding: 58px 0; }
@@ -390,6 +417,9 @@
     .hero-inner { padding: 40px 16px 38px; }
     .hero-ctas .btn { flex: 1 1 auto; }
     .form-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .pay-panel { padding: 18px; }
+    .pay-panel .btn { width: 100%; }
     .form-card, .preview-card { padding: 20px; }
     .sec-head { margin-bottom: 28px; }
     .preview-actions { width: 100%; }
@@ -414,6 +444,7 @@
         <li><a href="#what-we-book">What We Book</a></li>
         <li><a href="#pricing">Pricing</a></li>
         <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#payment">Payment</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
     </nav>
@@ -441,6 +472,7 @@
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg>No Korean phone number needed</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg>Phone, Naver Booking &amp; CatchTable</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg>English confirmation + map link</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg>Pay via PayPal after confirmation</li>
         </ul>
       </div>
 
@@ -574,7 +606,7 @@
 
       <p class="pricing-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
-        <span>A booking is confirmed only after we send you the venue's confirmation. If a venue requires a deposit, we'll check with you before booking anything.</span>
+        <span>A booking is confirmed only after we send you the venue's confirmation. Once availability is confirmed, you can pay the exact USD amount through our official PayPal.Me link (<a href="https://paypal.me/koreabooking" target="_blank" rel="noopener noreferrer">paypal.me/koreabooking</a>). If a venue requires a deposit, we'll check with you before booking anything.</span>
       </p>
     </div>
   </section>
@@ -584,7 +616,7 @@
     <div class="section-inner">
       <div class="sec-head">
         <p class="eyebrow">How It Works</p>
-        <h2 id="how-title">Three simple steps.</h2>
+        <h2 id="how-title">Four simple steps.</h2>
       </div>
 
       <div class="steps">
@@ -595,14 +627,34 @@
         </article>
         <article class="step">
           <div class="step-num">2</div>
-          <h3>We book it in Korean</h3>
-          <p>We call the venue or use Korean booking apps like Naver Booking and CatchTable, then confirm your reservation in Korean.</p>
+          <h3>We check availability</h3>
+          <p>We call the venue or use Korean booking apps like Naver Booking and CatchTable to see if your preferred or backup slot is open.</p>
         </article>
         <article class="step">
           <div class="step-num">3</div>
-          <h3>You get the confirmation</h3>
-          <p>We send you the confirmed details in English, a direct map link, and handy tips for your visit.</p>
+          <h3>Pay via PayPal</h3>
+          <p>Once availability is confirmed, we send you the exact amount and our official PayPal.Me link. Pay securely in USD — we never ask for your card details.</p>
+          <span class="step-tag">Only after confirmation</span>
         </article>
+        <article class="step">
+          <div class="step-num">4</div>
+          <h3>You get the confirmation</h3>
+          <p>We complete the booking in Korean and send you the confirmed details in English, a direct map link, and handy tips for your visit.</p>
+        </article>
+      </div>
+
+      <div class="pay-panel" id="payment">
+        <div class="pay-panel-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/><path d="M6 14.5h4"/></svg>
+        </div>
+        <div class="pay-panel-copy">
+          <strong>Official payment link — PayPal.Me</strong>
+          <p>After we confirm your booking is available, pay the exact USD amount at <a href="https://paypal.me/koreabooking" target="_blank" rel="noopener noreferrer"><code>paypal.me/koreabooking</code></a>. Please wait for our confirmation message before sending any payment.</p>
+        </div>
+        <a class="btn btn-dark" href="https://paypal.me/koreabooking" target="_blank" rel="noopener noreferrer">
+          Pay via PayPal
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
+        </a>
       </div>
     </div>
   </section>
@@ -653,6 +705,26 @@
           <div>
             <strong>Send requests early</strong>
             <p>Popular spots fill up fast. The more notice you give us, the better we can secure your preferred slot — and we'll try your backup time if needed.</p>
+          </div>
+        </div>
+
+        <div class="note">
+          <div class="note-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/><path d="M6 14.5h4"/></svg>
+          </div>
+          <div>
+            <strong>Pay securely via PayPal</strong>
+            <p>Once availability is confirmed, we send you our official PayPal.Me link (<a href="https://paypal.me/koreabooking" target="_blank" rel="noopener noreferrer">paypal.me/koreabooking</a>) and the exact USD amount. We never ask for your card number or PayPal password.</p>
+          </div>
+        </div>
+
+        <div class="note">
+          <div class="note-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg>
+          </div>
+          <div>
+            <strong>Wait for our confirmation before paying</strong>
+            <p>A request is not a charge. If your preferred or backup slot isn't available, you don't pay anything — and we'll help you find an alternative where we can.</p>
           </div>
         </div>
       </div>
@@ -777,7 +849,7 @@
         </div>
         <pre class="preview-pre" id="previewText" tabindex="0"></pre>
         <p class="preview-status" id="previewStatus" role="status" aria-live="polite"></p>
-        <p class="preview-foot">Happy with it? Press <strong>Submit Booking Request</strong> and we'll reply to your contact soon. Need to change something? Edit the form above and press <strong>Generate Request</strong> again to refresh this preview.</p>
+        <p class="preview-foot">Happy with it? Press <strong>Submit Booking Request</strong> and we'll reply to your contact soon. Once availability is confirmed, we'll send you your total and our official PayPal.Me payment link (<a href="https://paypal.me/koreabooking" target="_blank" rel="noopener noreferrer">paypal.me/koreabooking</a>). Need to change something? Edit the form above and press <strong>Generate Request</strong> again to refresh this preview.</p>
       </div>
     </div>
   </section>
@@ -804,8 +876,8 @@
           <p>Yes. We cover Seoul (Hongdae, Gangnam, Seongsu, Myeongdong, and more), Busan, Jeju, and other cities — as long as the venue takes reservations by phone or a Korean booking app.</p>
         </details>
         <details>
-          <summary>When do I pay?</summary>
-          <p>We confirm the plan and payment details with you in the chat before we start booking, so there are no surprises.</p>
+          <summary>When and how do I pay?</summary>
+          <p>First we check availability with the venue. Once your booking is confirmed as available, we send you the exact USD amount and our official PayPal.Me link (<a href="https://paypal.me/koreabooking" target="_blank" rel="noopener noreferrer">paypal.me/koreabooking</a>). Please don't send payment before we confirm — and we'll never ask for your card number or PayPal password.</p>
         </details>
       </div>
     </div>
@@ -819,7 +891,7 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#d24a2e"/><path d="M16 7.5c-3.4 0-6.2 2.7-6.2 6 0 4.5 6.2 10.5 6.2 10.5s6.2-6 6.2-10.5c0-3.3-2.8-6-6.2-6z" fill="#fff"/><circle cx="16" cy="13.6" r="2.3" fill="#d24a2e"/></svg>
       Korea Local Booking Concierge
     </div>
-    <p class="footer-note">Seoul · Busan · Jeju — local reservations, handled in Korean. Prices in USD. © <span id="year">2026</span> <span id="footerMail" hidden></span></p>
+    <p class="footer-note">Seoul · Busan · Jeju — local reservations, handled in Korean. Prices in USD. PayPal: <a href="https://paypal.me/koreabooking" target="_blank" rel="noopener noreferrer">paypal.me/koreabooking</a> · © <span id="year">2026</span> <span id="footerMail" hidden></span></p>
   </div>
 </footer>
 
@@ -1179,7 +1251,7 @@ const WEB3FORMS_FROM_NAME = "Korea Local Booking Concierge";
     }).then(function () {
       submitBtn.classList.add("sent");
       submitBtnLabel.textContent = "Sent ✓";
-      flashStatus("Request sent! We'll reply to your contact soon.", false);
+      flashStatus("Request sent! We'll check availability and reply to your contact soon — if confirmed, your reply will include our PayPal.Me payment link.", false);
     }).catch(function () {
       submitBtn.disabled = false;
       submitBtnLabel.textContent = "Submit Booking Request";
