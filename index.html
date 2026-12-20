@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  KOREA LOCAL BOOKING CONCIERGE — 영문 예약 접수 페이지 (단일 HTML 파일)
+  파일 위치: concierge/booking-page/index.html
+  ----------------------------------------------------------------------------
+  [상원님 수정 가이드] 아래 설정값만 바꾸면 바로 실서비스에 쓸 수 있어요.
+
+  1) 받는 이메일 주소
+     파일 맨 아래 <script> 시작 부분의 CONCIERGE_EMAIL 값에 본인 이메일을 넣으세요.
+        const CONCIERGE_EMAIL = "yoosangwon@example.com";
+     * 비워 두어도 "Send via Email" 버튼은 동작합니다.
+       (수신자 칸이 비어 있는 메일 작성창이 열리고, 고객이 받는 사람을 직접 입력)
+
+  2) Web3Forms로 자동 접수 (설정 완료)
+     Web3Forms(app.web3forms.com)에서 발급받은 액세스 키가 아래 값에 들어 있습니다.
+        const WEB3FORMS_ACCESS_KEY = "27fb15f9-5a6f-46cc-bdc1-c1cb403b4c70";
+     그러면 미리보기 화면의 "Submit Booking Request" 버튼을 누르는 즉시
+     https://api.web3forms.com/submit 로 접수 내용이 이메일 전송됩니다.
+     * 키를 비워 두면 그 버튼은 숨겨지고, 복사·이메일 보내기만 사용할 수 있습니다.
+
+  3) 가격·문구 바꾸기
+     [What We Book] [Pricing] [How It Works] [Important Notes] [Booking Request]
+     주석이 붙은 섹션의 글자를 직접 고치면 됩니다.
+     가격은 <section id="pricing"> 안의 $10 / $25 / $40 부분을 수정하세요.
+
+  * 외부 CDN·폰트·이미지 링크가 전혀 없어, 이 파일 하나만 브라우저로 열면
+    오프라인에서도 미리보기·복사·이메일 보내기가 그대로 동작합니다. (자동 접수만 인터넷 필요)
+    모바일·PC 반응형.
+  ============================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Local Booking Concierge — We book Korean restaurants, salons &amp; clinics for you</title>
+<meta name="description" content="We call and book Korean restaurants, hair salons, skin clinics, and local experiences in Korean — so you don't need a Korean phone number, ID, or app.">
+<meta name="theme-color" content="#fbf8f3">
+<style>
+  /* ---------- Base ---------- */
+  :root {
+    --paper: #fbf8f3;
+    --paper-2: #f4eee4;
+    --card: #ffffff;
+    --ink: #1c2333;
+    --ink-2: #3d4557;
+    --muted: #667085;
+    --line: #e7e0d3;
+    --line-2: #d7cfbf;
+    --accent: #d24a2e;
+    --accent-2: #b93a20;
+    --accent-soft: #fcebe5;
+    --navy: #15263e;
+    --navy-2: #223a5a;
+    --green: #1f8a5b;
+    --green-soft: #e7f5ee;
+    --radius: 18px;
+    --shadow: 0 12px 34px rgba(28, 35, 51, .08);
+    --shadow-lg: 0 24px 60px rgba(28, 35, 51, .14);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { color: inherit; }
+  svg { display: block; }
+  section[id], #top, .preview-card { scroll-margin-top: 84px; }
+  :focus-visible { outline: 3px solid rgba(210, 74, 46, .45); outline-offset: 2px; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: inherit; font-weight: 600; font-size: 15px; line-height: 1.2;
+    padding: 13px 22px; border-radius: 999px; border: 1.5px solid transparent;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn svg { width: 17px; height: 17px; flex: none; }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(210, 74, 46, .26); }
+  .btn-primary:hover { background: var(--accent-2); }
+  .btn-primary.sent { background: var(--green); box-shadow: 0 8px 20px rgba(31, 138, 91, .22); }
+  .btn-primary.sent:hover { background: var(--green); }
+  .btn:disabled { cursor: default; opacity: .9; transform: none; }
+  .btn-dark { background: var(--navy); color: #fff; }
+  .btn-dark:hover { background: var(--navy-2); }
+  .btn-outline { background: #fff; border-color: var(--line-2); color: var(--ink); }
+  .btn-outline:hover { border-color: var(--ink); }
+  .btn-ghost { background: transparent; color: var(--ink-2); padding: 13px 16px; }
+  .btn-ghost:hover { color: var(--ink); }
+  .btn-sm { padding: 10px 17px; font-size: 14px; }
+  .btn-dark.copied { background: var(--green); }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(251, 248, 243, .88);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    max-width: 1120px; margin: 0 auto; padding: 11px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--ink); font-weight: 700; font-size: 15.5px; letter-spacing: -.01em;
+  }
+  .brand svg { width: 34px; height: 34px; flex: none; }
+  .brand small { display: block; font-weight: 500; font-size: 11.5px; color: var(--muted); letter-spacing: .02em; }
+  .nav-links { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
+  .nav-links a { text-decoration: none; color: var(--ink-2); font-size: 14.5px; font-weight: 500; transition: color .15s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(600px 380px at 88% 8%, rgba(210, 74, 46, .10), transparent 65%),
+      radial-gradient(520px 360px at 4% 92%, rgba(21, 38, 62, .07), transparent 65%);
+  }
+  .hero-inner {
+    position: relative; max-width: 1120px; margin: 0 auto; padding: 72px 24px 68px;
+    display: grid; grid-template-columns: 1.05fr .95fr; gap: 52px; align-items: center;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px; margin: 0 0 18px;
+    font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+  }
+  .eyebrow::before { content: ""; width: 22px; height: 2px; border-radius: 2px; background: var(--accent); }
+  h1 {
+    font-family: var(--serif); font-weight: 700;
+    font-size: clamp(38px, 4.9vw, 58px); line-height: 1.08; letter-spacing: -.02em;
+    margin: 0 0 20px;
+  }
+  h1 .accent { color: var(--accent); }
+  .hero-lede { font-size: clamp(17px, 1.5vw, 19px); color: var(--ink-2); max-width: 540px; margin: 0 0 30px; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .hero-trust {
+    display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 28px 0 0; padding: 0; list-style: none;
+    font-size: 14px; color: var(--ink-2);
+  }
+  .hero-trust li { display: flex; align-items: center; gap: 7px; }
+  .hero-trust svg { width: 16px; height: 16px; color: var(--green); flex: none; }
+
+  /* Hero ticket visual */
+  .hero-visual { position: relative; display: flex; justify-content: center; padding: 78px 10px 44px; }
+  .ticket {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 24px 26px; box-shadow: var(--shadow-lg);
+  }
+  .ticket-front { position: relative; z-index: 2; width: min(100%, 360px); }
+  .ticket-back {
+    position: absolute; z-index: 1; top: 0; right: 8px; width: min(64%, 250px);
+    transform: rotate(3.5deg); background: #fffdf8; padding: 16px 20px;
+    border-radius: 18px; box-shadow: var(--shadow);
+  }
+  .ticket-back .ticket-title-sm { font-size: 15px; margin: 0; white-space: nowrap; }
+  .ticket-top {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+  }
+  .ticket-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .ticket-title-sm { font-family: var(--serif); font-size: 18px; line-height: 1.25; margin: 0 0 4px; color: var(--ink); }
+  .ticket-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .pill-confirmed {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 700; color: var(--green); background: var(--green-soft);
+    padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .pill-confirmed::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .ticket-no { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .ticket-title { font-family: var(--serif); font-size: 26px; line-height: 1.2; margin: 0 0 4px; }
+  .ticket-sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+  .ticket-row {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 10px 0; border-top: 1px dashed var(--line); font-size: 14.5px;
+  }
+  .ticket-row span { color: var(--muted); }
+  .ticket-row strong { font-weight: 600; text-align: right; }
+  .ticket-foot {
+    margin: 16px 0 0; padding-top: 14px; border-top: 2px dashed var(--line);
+    font-size: 13.5px; font-weight: 600; color: var(--navy);
+  }
+  .float-chip {
+    position: absolute; z-index: 3; padding: 9px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow); white-space: nowrap;
+  }
+  .chip-1 { left: 0; bottom: 90px; background: var(--navy); color: #fff; }
+  .chip-2 { right: 2px; bottom: 22px; background: #fff; color: var(--ink); border: 1px solid var(--line); }
+
+  /* ---------- Sections ---------- */
+  .section { padding: 78px 0; }
+  .section-alt { background: var(--paper-2); }
+  .section-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .sec-head { max-width: 680px; margin-bottom: 40px; }
+  .sec-head h2 {
+    font-family: var(--serif); font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; letter-spacing: -.015em;
+    margin: 0 0 12px;
+  }
+  .sec-head p:not(.eyebrow) { color: var(--ink-2); font-size: 17px; margin: 0; }
+
+  /* ---------- What We Book ---------- */
+  .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 26px; display: flex; flex-direction: column;
+  }
+  .icon-badge {
+    width: 46px; height: 46px; border-radius: 14px; margin-bottom: 16px;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-badge svg { width: 24px; height: 24px; }
+  .card h3 { font-size: 19px; margin: 0 0 8px; letter-spacing: -.01em; }
+  .card p { margin: 0 0 18px; color: var(--ink-2); font-size: 15px; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; margin: auto 0 0; padding: 0; }
+  .tag-list li {
+    font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+    background: var(--paper-2); border: 1px solid var(--line); padding: 4px 10px; border-radius: 999px;
+  }
+
+  /* ---------- Pricing ---------- */
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+  .price-card {
+    position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 28px; display: flex; flex-direction: column;
+  }
+  .price-card.featured { border: 2px solid var(--navy); box-shadow: var(--shadow-lg); transform: translateY(-6px); }
+  .badge-pop {
+    position: absolute; top: -13px; left: 26px; background: var(--navy); color: #fff;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 999px;
+  }
+  .plan-name { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .price { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+  .price strong { font-family: var(--serif); font-size: 46px; line-height: 1; letter-spacing: -.02em; }
+  .price span { color: var(--muted); font-size: 14px; }
+  .plan-desc { color: var(--ink-2); font-size: 15px; margin: 0 0 18px; }
+  .plan-features { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 10px; font-size: 14.5px; }
+  .plan-features li { display: flex; gap: 9px; align-items: flex-start; }
+  .plan-features svg { width: 17px; height: 17px; color: var(--green); flex: none; margin-top: 3px; }
+  .price-card .btn { margin-top: auto; width: 100%; }
+  .pricing-note {
+    margin: 30px 0 0; font-size: 14px; color: var(--muted);
+    display: flex; gap: 9px; align-items: flex-start; max-width: 760px;
+  }
+  .pricing-note svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--accent); }
+
+  /* ---------- How It Works ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+  .step-num {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #fff;
+    font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+  }
+  .step h3 { font-size: 18.5px; margin: 0 0 8px; letter-spacing: -.01em; }
+  .step p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+  /* ---------- Important Notes ---------- */
+  .notes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .note {
+    display: flex; gap: 14px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 19px 20px;
+  }
+  .note-icon {
+    width: 36px; height: 36px; flex: none; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .note-icon svg { width: 19px; height: 19px; }
+  .note strong { display: block; font-size: 15.5px; margin-bottom: 3px; }
+  .note p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+
+  /* ---------- Request Form ---------- */
+  .form-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 30px; box-shadow: var(--shadow);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 20px; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field.span-2 { grid-column: 1 / -1; }
+  .field label { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .field label .req { color: var(--accent); }
+  .field label .opt { font-weight: 500; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 15.5px; color: var(--ink); background: #fff;
+    border: 1.5px solid var(--line-2); border-radius: 12px; padding: 12px 14px; width: 100%;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .field textarea { min-height: 108px; resize: vertical; line-height: 1.55; }
+  .field input::placeholder, .field textarea::placeholder { color: #9aa1ae; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(210, 74, 46, .14);
+  }
+  .field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"] {
+    border-color: #c8321e; background: #fff8f6;
+  }
+  .field select {
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; padding-right: 42px;
+  }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 0; }
+  .error { display: none; font-size: 12.5px; font-weight: 600; color: #b3261e; margin: 0; }
+  .error.show { display: block; }
+  .form-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 24px; }
+  .form-privacy {
+    display: flex; gap: 8px; align-items: flex-start; margin: 16px 0 0;
+    font-size: 13px; color: var(--muted);
+  }
+  .form-privacy svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--green); }
+  .noscript-note {
+    margin: 0 0 18px; padding: 12px 16px; border-radius: 12px;
+    background: #fff4e5; border: 1px solid #f0d3a8; color: #7a4b00; font-size: 14px;
+  }
+
+  /* ---------- Preview ---------- */
+  .preview-card {
+    margin-top: 26px; background: var(--card); border: 2px solid var(--navy); border-radius: 22px;
+    padding: 30px; box-shadow: var(--shadow-lg);
+  }
+  .preview-card[hidden] { display: none; }
+  .preview-card:focus { outline: none; }
+  .preview-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .preview-head h3 { margin: 0; font-family: var(--serif); font-size: 25px; letter-spacing: -.01em; }
+  .preview-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .preview-actions .btn[hidden] { display: none; }
+  .preview-pre {
+    margin: 0; background: #f6f2ea; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.65; color: var(--ink);
+    white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+  }
+  .preview-status { min-height: 22px; margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--green); }
+  .preview-status.warn { color: var(--accent); }
+  .preview-foot { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+
+  /* ---------- FAQ ---------- */
+  .faq { display: grid; gap: 12px; max-width: 820px; }
+  .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .faq summary {
+    cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 18px 22px; font-weight: 600; font-size: 16px;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-size: 22px; font-weight: 400; line-height: 1; color: var(--accent); }
+  .faq details[open] summary::after { content: "\2013"; }
+  .faq details p { margin: 0; padding: 0 22px 18px; color: var(--ink-2); font-size: 15px; }
+
+  /* ---------- Footer ---------- */
+  .site-footer { background: var(--navy); color: #cbd5e3; padding: 40px 0 34px; }
+  .footer-inner {
+    max-width: 1120px; margin: 0 auto; padding: 0 24px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .footer-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 15px; }
+  .footer-brand svg { width: 30px; height: 30px; flex: none; }
+  .footer-note { font-size: 13px; color: #93a2b8; margin: 0; }
+  .footer-note a { color: #fff; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 920px) {
+    .hero-inner { grid-template-columns: 1fr; padding: 52px 24px 46px; gap: 22px; }
+    .hero-visual { padding: 8px 0 4px; }
+    .ticket-back, .float-chip { display: none; }
+    .cards-3, .pricing-grid, .steps { grid-template-columns: 1fr; }
+    .price-card.featured { transform: none; }
+    .notes-grid { grid-template-columns: 1fr; }
+    .section { padding: 58px 0; }
+  }
+  @media (max-width: 760px) {
+    .nav-links { display: none; }
+    .header-inner { padding: 10px 16px; }
+    .section-inner { padding: 0 16px; }
+    .hero-inner { padding: 40px 16px 38px; }
+    .hero-ctas .btn { flex: 1 1 auto; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-card, .preview-card { padding: 20px; }
+    .sec-head { margin-bottom: 28px; }
+    .preview-actions { width: 100%; }
+    .preview-actions .btn { flex: 1 1 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="Korea Local Booking Concierge — home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#d24a2e"/><path d="M16 7.5c-3.4 0-6.2 2.7-6.2 6 0 4.5 6.2 10.5 6.2 10.5s6.2-6 6.2-10.5c0-3.3-2.8-6-6.2-6z" fill="#fff"/><circle cx="16" cy="13.6" r="2.3" fill="#d24a2e"/></svg>
+      <span>Korea Local Booking<small>Concierge · English-friendly</small></span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="#what-we-book">What We Book</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="#request">Request a Booking</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Seoul · Busan · Jeju</p>
+        <h1 id="hero-title">Korea Local<br><span class="accent">Booking</span> Concierge</h1>
+        <p class="hero-lede">We call and book Korea's local restaurants, hair salons, skin clinics, and hidden experiences in Korean — so you don't need a Korean phone number, ID, or app.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#request">
+            Request a Booking
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-outline" href="#pricing">See Pricing</a>
+        </div>
+        <ul class="hero-trust">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg>No Korean phone number needed</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg>Phone, Naver Booking &amp; CatchTable</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg>English confirmation + map link</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="ticket ticket-back">
+          <div class="ticket-top"><span class="ticket-dot"></span>Request sent</div>
+          <p class="ticket-title-sm">Naver Booking · CatchTable</p>
+        </div>
+        <div class="ticket ticket-front">
+          <div class="ticket-head">
+            <span class="pill-confirmed">Reservation confirmed</span>
+            <span class="ticket-no">#KR-2412</span>
+          </div>
+          <p class="ticket-title">Hongdae Korean BBQ</p>
+          <p class="ticket-sub">Seoul · Mapo-gu</p>
+          <div class="ticket-row"><span>Date</span><strong>Sat, Dec 26</strong></div>
+          <div class="ticket-row"><span>Time</span><strong>7:00 PM (KST)</strong></div>
+          <div class="ticket-row"><span>Party</span><strong>2 guests</strong></div>
+          <p class="ticket-foot">Booked in Korean · Explained in English ✓</p>
+        </div>
+        <span class="float-chip chip-1">No Korean number needed</span>
+        <span class="float-chip chip-2">Call in Korean ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WHAT WE BOOK ================= -->
+  <section class="section section-alt" id="what-we-book" aria-labelledby="what-title">
+    <div class="section-inner">
+      <div class="sec-head">
+        <p class="eyebrow">What We Book</p>
+        <h2 id="what-title">If it's hard to book in Korea, we'll handle it.</h2>
+        <p>Many of Korea's best spots only take reservations by phone in Korean, or through apps that ask for a Korean phone number. Send us the name or a map link — we'll take it from there.</p>
+      </div>
+
+      <div class="cards-3">
+        <article class="card">
+          <div class="icon-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6a3 3 0 0 0 6 0V3"/><path d="M9 3v6"/><path d="M9 12v9"/><path d="M16 3c2.4 1.4 3.5 3.8 3.5 6.4 0 2-1.1 3.5-3.5 4.4V21"/></svg>
+          </div>
+          <h3>Restaurants &amp; K-BBQ</h3>
+          <p>Trendy K-BBQ, local favorites, and hard-to-get tables — booked by phone or through Naver Booking and CatchTable.</p>
+          <ul class="tag-list">
+            <li>K-BBQ</li>
+            <li>Local favorites</li>
+            <li>Naver Booking</li>
+            <li>CatchTable</li>
+            <li>Group dinners</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="icon-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="2.8"/><circle cx="6.5" cy="17.5" r="2.8"/><path d="M8.8 8.6L20 19"/><path d="M8.8 15.4L20 5"/></svg>
+          </div>
+          <h3>Hair Salons &amp; Skin Clinics</h3>
+          <p>Hair, beauty, and skin care appointments in Hongdae, Gangnam, Seongsu, and beyond — with your preferred date and stylist notes.</p>
+          <ul class="tag-list">
+            <li>Hongdae</li>
+            <li>Gangnam</li>
+            <li>Seongsu</li>
+            <li>Hair salon</li>
+            <li>Skin clinic</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="icon-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          </div>
+          <h3>Local Experiences &amp; More</h3>
+          <p>Photo studios, cooking classes, activities, and other local spots that are much easier to reserve in Korean.</p>
+          <ul class="tag-list">
+            <li>Photo studios</li>
+            <li>Classes</li>
+            <li>Activities</li>
+            <li>Other local spots</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section class="section" id="pricing" aria-labelledby="pricing-title">
+    <div class="section-inner">
+      <div class="sec-head">
+        <p class="eyebrow">Pricing</p>
+        <h2 id="pricing-title">Simple flat pricing, per booking or per trip.</h2>
+        <p>Choose a single booking for one special table, or a pass if you're planning several stops during your stay. Prices are in USD.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="price-card">
+          <p class="plan-name">Single Booking</p>
+          <p class="price"><strong>$10</strong><span>one booking</span></p>
+          <p class="plan-desc">For one table, appointment, or class you really don't want to miss.</p>
+          <ul class="plan-features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg><span>1 confirmed booking</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg><span>English map link (Google / Naver Map)</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg><span>Visit tips in English</span></li>
+          </ul>
+          <button type="button" class="btn btn-outline plan-btn" data-plan="Single Booking ($10)">Request Single Booking</button>
+        </article>
+
+        <article class="price-card featured">
+          <span class="badge-pop">Most popular</span>
+          <p class="plan-name">Trip Pass</p>
+          <p class="price"><strong>$25</strong><span>up to 3 bookings</span></p>
+          <p class="plan-desc">For a short trip with a few plans you want locked in before you land.</p>
+          <ul class="plan-features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg><span>Up to 3 confirmed bookings</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg><span>1 free time change</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg><span>Map links &amp; visit tips for each booking</span></li>
+          </ul>
+          <button type="button" class="btn btn-primary plan-btn" data-plan="Trip Pass ($25)">Request Trip Pass</button>
+        </article>
+
+        <article class="price-card">
+          <p class="plan-name">Full Trip</p>
+          <p class="price"><strong>$40</strong><span>up to 6 bookings</span></p>
+          <p class="plan-desc">For foodies and planners who want the whole itinerary handled.</p>
+          <ul class="plan-features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg><span>Up to 6 confirmed bookings</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg><span>Priority support during your trip</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg><span>Map links &amp; visit tips for each booking</span></li>
+          </ul>
+          <button type="button" class="btn btn-outline plan-btn" data-plan="Full Trip ($40)">Request Full Trip</button>
+        </article>
+      </div>
+
+      <p class="pricing-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+        <span>A booking is confirmed only after we send you the venue's confirmation. If a venue requires a deposit, we'll check with you before booking anything.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="section section-alt" id="how-it-works" aria-labelledby="how-title">
+    <div class="section-inner">
+      <div class="sec-head">
+        <p class="eyebrow">How It Works</p>
+        <h2 id="how-title">Three simple steps.</h2>
+      </div>
+
+      <div class="steps">
+        <article class="step">
+          <div class="step-num">1</div>
+          <h3>Send your request</h3>
+          <p>Fill in the form below with the place name or a Naver / Google Map link, your preferred date and time, a backup time, and your party size.</p>
+        </article>
+        <article class="step">
+          <div class="step-num">2</div>
+          <h3>We book it in Korean</h3>
+          <p>We call the venue or use Korean booking apps like Naver Booking and CatchTable, then confirm your reservation in Korean.</p>
+        </article>
+        <article class="step">
+          <div class="step-num">3</div>
+          <h3>You get the confirmation</h3>
+          <p>We send you the confirmed details in English, a direct map link, and handy tips for your visit.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= IMPORTANT NOTES ================= -->
+  <section class="section" id="important-notes" aria-labelledby="notes-title">
+    <div class="section-inner">
+      <div class="sec-head">
+        <p class="eyebrow">Important Notes</p>
+        <h2 id="notes-title">Good to know before you request.</h2>
+      </div>
+
+      <div class="notes-grid">
+        <div class="note">
+          <div class="note-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.2c0 4.6-3 8.1-7 9.8-4-1.7-7-5.2-7-9.8V6z"/><path d="M9 12l2.2 2.2L15.5 9.8"/></svg>
+          </div>
+          <div>
+            <strong>No-deposit venues by default</strong>
+            <p>We start with places that don't require a prepaid deposit. It keeps the process simple and safe for both sides.</p>
+          </div>
+        </div>
+
+        <div class="note">
+          <div class="note-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+          </div>
+          <div>
+            <strong>Deposits explained upfront</strong>
+            <p>If a venue requires a deposit or prepayment, we'll explain the exact amount and terms in advance — and get your OK before booking.</p>
+          </div>
+        </div>
+
+        <div class="note">
+          <div class="note-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+          </div>
+          <div>
+            <strong>A request is not a confirmation yet</strong>
+            <p>Submitting the form sends us a request. Your reservation is confirmed only when we reply with the venue's confirmation.</p>
+          </div>
+        </div>
+
+        <div class="note">
+          <div class="note-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></svg>
+          </div>
+          <div>
+            <strong>Send requests early</strong>
+            <p>Popular spots fill up fast. The more notice you give us, the better we can secure your preferred slot — and we'll try your backup time if needed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BOOKING REQUEST FORM ================= -->
+  <section class="section section-alt" id="request" aria-labelledby="request-title">
+    <div class="section-inner">
+      <div class="sec-head">
+        <p class="eyebrow">Booking Request</p>
+        <h2 id="request-title">Tell us what you'd like to book.</h2>
+        <p>Fill in the details below and press <strong>Generate Request</strong>. Check the tidy request, then press <strong>Submit Booking Request</strong> to send it straight to us — or copy it / send it by email if you prefer.</p>
+      </div>
+
+      <div class="form-card">
+        <noscript>
+          <p class="noscript-note">This request builder needs JavaScript to work. Please send us your name, contact, place, preferred date &amp; time, backup time, party size, and any notes by email instead.</p>
+        </noscript>
+
+        <form id="bookingForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="name">Traveler Name <span class="req" aria-hidden="true">*</span></label>
+              <input id="name" name="name" type="text" autocomplete="name" placeholder="e.g. Jane Doe" required aria-describedby="err-name">
+              <p class="error" id="err-name"></p>
+            </div>
+
+            <div class="field">
+              <label for="contact">Contact <span class="req" aria-hidden="true">*</span></label>
+              <input id="contact" name="contact" type="text" placeholder="Email, WhatsApp number, or Reddit ID" required aria-describedby="err-contact">
+              <p class="hint">Whichever you check most — email, WhatsApp, or your Reddit username.</p>
+              <p class="error" id="err-contact"></p>
+            </div>
+
+            <div class="field span-2">
+              <label for="place">Place Name or Naver / Google Map Link <span class="req" aria-hidden="true">*</span></label>
+              <input id="place" name="place" type="text" spellcheck="false" placeholder="e.g. Myeongdong Kyoja, or paste a Naver / Google Maps link" required aria-describedby="err-place">
+              <p class="error" id="err-place"></p>
+            </div>
+
+            <div class="field">
+              <label for="category">Category <span class="req" aria-hidden="true">*</span></label>
+              <select id="category" name="category" required aria-describedby="err-category">
+                <option value="">Choose a category</option>
+                <option value="Restaurant">Restaurant</option>
+                <option value="Hair Salon">Hair Salon</option>
+                <option value="Clinic">Clinic</option>
+                <option value="Other">Other</option>
+              </select>
+              <p class="error" id="err-category"></p>
+            </div>
+
+            <div class="field">
+              <label for="plan">Plan <span class="opt">(optional)</span></label>
+              <select id="plan" name="plan">
+                <option value="Not sure yet">Not sure yet — help me choose</option>
+                <option value="Single Booking ($10)">Single Booking — $10</option>
+                <option value="Trip Pass ($25)">Trip Pass — $25</option>
+                <option value="Full Trip ($40)">Full Trip — $40</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="preferred">Preferred Date &amp; Time <span class="req" aria-hidden="true">*</span></label>
+              <input id="preferred" name="preferred" type="datetime-local" required aria-describedby="err-preferred">
+              <p class="hint">Korea Standard Time (KST).</p>
+              <p class="error" id="err-preferred"></p>
+            </div>
+
+            <div class="field">
+              <label for="backup">Backup Date &amp; Time <span class="opt">(recommended)</span></label>
+              <input id="backup" name="backup" type="datetime-local" aria-describedby="err-backup">
+              <p class="hint">Korea Standard Time (KST). We'll try this if your first choice is full.</p>
+              <p class="error" id="err-backup"></p>
+            </div>
+
+            <div class="field">
+              <label for="party">Party Size <span class="req" aria-hidden="true">*</span></label>
+              <input id="party" name="party" type="number" inputmode="numeric" min="1" max="30" step="1" placeholder="e.g. 2" required aria-describedby="err-party">
+              <p class="error" id="err-party"></p>
+            </div>
+
+            <div class="field span-2">
+              <label for="notes">Notes / Allergies <span class="opt">(optional)</span></label>
+              <textarea id="notes" name="notes" placeholder="Allergies or dietary needs, spice level, occasion, seating preference, mobility needs — anything the venue should know."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="generateBtn">
+              Generate Request
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            </button>
+            <button type="button" class="btn btn-ghost" id="clearBtn">Clear form</button>
+          </div>
+
+          <p class="form-privacy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <span>Your details are sent only when you press <strong>Submit Booking Request</strong> (delivered to our concierge inbox via Web3Forms), or when you copy or email the request yourself.</span>
+          </p>
+        </form>
+      </div>
+
+      <div class="preview-card" id="preview" hidden tabindex="-1" aria-labelledby="preview-title">
+        <div class="preview-head">
+          <h3 id="preview-title">Your Booking Request</h3>
+          <div class="preview-actions">
+            <button type="button" class="btn btn-primary" id="submitBtn" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>
+              <span id="submitBtnLabel">Submit Booking Request</span>
+            </button>
+            <button type="button" class="btn btn-outline" id="emailBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>
+              <span>Send via Email</span>
+            </button>
+            <button type="button" class="btn btn-dark" id="copyBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              <span id="copyBtnLabel">Copy to Clipboard</span>
+            </button>
+          </div>
+        </div>
+        <pre class="preview-pre" id="previewText" tabindex="0"></pre>
+        <p class="preview-status" id="previewStatus" role="status" aria-live="polite"></p>
+        <p class="preview-foot">Happy with it? Press <strong>Submit Booking Request</strong> and we'll reply to your contact soon. Need to change something? Edit the form above and press <strong>Generate Request</strong> again to refresh this preview.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="section-inner">
+      <div class="sec-head">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title">Common questions</h2>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>Do I need a Korean phone number or ID?</summary>
+          <p>No — that's exactly what we're here for. Many local spots only take bookings by phone in Korean or through apps that require a Korean phone number. We handle all of that for you.</p>
+        </details>
+        <details>
+          <summary>What if the venue is fully booked?</summary>
+          <p>We'll try your backup date and time. If neither works, we'll let you know quickly and help you find a nearby alternative where we can.</p>
+        </details>
+        <details>
+          <summary>Can you book places outside Seoul?</summary>
+          <p>Yes. We cover Seoul (Hongdae, Gangnam, Seongsu, Myeongdong, and more), Busan, Jeju, and other cities — as long as the venue takes reservations by phone or a Korean booking app.</p>
+        </details>
+        <details>
+          <summary>When do I pay?</summary>
+          <p>We confirm the plan and payment details with you in the chat before we start booking, so there are no surprises.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#d24a2e"/><path d="M16 7.5c-3.4 0-6.2 2.7-6.2 6 0 4.5 6.2 10.5 6.2 10.5s6.2-6 6.2-10.5c0-3.3-2.8-6-6.2-6z" fill="#fff"/><circle cx="16" cy="13.6" r="2.3" fill="#d24a2e"/></svg>
+      Korea Local Booking Concierge
+    </div>
+    <p class="footer-note">Seoul · Busan · Jeju — local reservations, handled in Korean. Prices in USD. © <span id="year">2026</span> <span id="footerMail" hidden></span></p>
+  </div>
+</footer>
+
+<script>
+/* ============================================================================
+   CONFIG — edit these values
+   ----------------------------------------------------------------------------
+   1) CONCIERGE_EMAIL
+      Your email address. "Send via Email" opens the traveler's mail app
+      with the request pre-filled and this address as the recipient.
+        Example: const CONCIERGE_EMAIL = "yoosangwon@example.com";
+      If left empty (""), the button still works: it opens a new email with
+      the request filled in, and the traveler types the recipient.
+
+   2) WEB3FORMS_ACCESS_KEY
+      Your Web3Forms access key (from app.web3forms.com). When set, the
+      "Submit Booking Request" button appears on the preview and sends the
+      request straight to https://api.web3forms.com/submit — no email app needed.
+      Submissions are delivered to the email address linked to this key.
+   ============================================================================ */
+const CONCIERGE_EMAIL = "fbtkddnjs123@gmail.com"; // <-- put your email here (e.g. "yoosangwon@example.com")
+const WEB3FORMS_ACCESS_KEY = "27fb15f9-5a6f-46cc-bdc1-c1cb403b4c70"; // <-- Web3Forms access key (leave empty to hide direct submit)
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+const WEB3FORMS_FROM_NAME = "Korea Local Booking Concierge";
+
+(function () {
+  "use strict";
+
+  function $(id) { return document.getElementById(id); }
+
+  var form = $("bookingForm");
+  var preview = $("preview");
+  var previewText = $("previewText");
+  var previewStatus = $("previewStatus");
+  var copyBtn = $("copyBtn");
+  var copyBtnLabel = $("copyBtnLabel");
+  var emailBtn = $("emailBtn");
+  var submitBtn = $("submitBtn");
+  var submitBtnLabel = $("submitBtnLabel");
+  var clearBtn = $("clearBtn");
+  var planSelect = $("plan");
+
+  var currentRequest = "";
+  var currentSubject = "";
+  var currentData = null;
+  var copyResetTimer = null;
+
+  var FIELD_IDS = ["name", "contact", "place", "category", "preferred", "backup", "party"];
+
+  if (WEB3FORMS_ACCESS_KEY.trim()) {
+    submitBtn.hidden = false;
+  }
+
+  /* ---------- Small helpers ---------- */
+  function setError(id, message) {
+    var input = $(id);
+    var err = $("err-" + id);
+    if (!input || !err) return;
+    if (message) {
+      input.setAttribute("aria-invalid", "true");
+      err.textContent = message;
+      err.classList.add("show");
+    } else {
+      input.removeAttribute("aria-invalid");
+      err.textContent = "";
+      err.classList.remove("show");
+    }
+  }
+
+  function isDateTimeString(value) {
+    return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value || "");
+  }
+
+  function formatDateTime(value) {
+    // value comes from <input type="datetime-local"> : "YYYY-MM-DDTHH:mm"
+    // It is treated as Korea time (KST) and formatted by hand so the text is
+    // identical no matter which time zone the traveler's browser is in.
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value || "");
+    if (!m) return value || "";
+    var year = Number(m[1]);
+    var month = Number(m[2]);
+    var day = Number(m[3]);
+    var hh = Number(m[4]);
+    var mm = Number(m[5]);
+    var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var weekday = days[new Date(year, month - 1, day).getDay()];
+    var hour12 = hh % 12 === 0 ? 12 : hh % 12;
+    var ampm = hh >= 12 ? "PM" : "AM";
+    var mins = String(mm).padStart(2, "0");
+    return weekday + ", " + months[month - 1] + " " + day + ", " + year + " \u00B7 " + hour12 + ":" + mins + " " + ampm + " (KST)";
+  }
+
+  function readForm() {
+    return {
+      name: $("name").value.trim(),
+      contact: $("contact").value.trim(),
+      place: $("place").value.trim(),
+      category: $("category").value,
+      plan: planSelect.value,
+      preferredRaw: $("preferred").value,
+      backupRaw: $("backup").value,
+      partyRaw: $("party").value.trim(),
+      notes: $("notes").value.trim()
+    };
+  }
+
+  function collectAndValidate() {
+    var raw = readForm();
+    var firstInvalid = null;
+
+    function check(id, ok, message) {
+      if (ok) {
+        setError(id, "");
+      } else {
+        setError(id, message);
+        if (!firstInvalid) firstInvalid = id;
+      }
+    }
+
+    check("name", raw.name.length > 0, "Please enter the traveler's name.");
+    check("contact", raw.contact.length > 0, "Please add an email, WhatsApp number, or Reddit ID.");
+    check("place", raw.place.length > 0, "Please enter the place name or paste a Naver / Google Maps link.");
+    check("category", raw.category !== "", "Please choose a category.");
+    check("preferred", isDateTimeString(raw.preferredRaw), "Please choose your preferred date and time.");
+    check("backup", raw.backupRaw === "" || isDateTimeString(raw.backupRaw), "Please check the backup date and time.");
+
+    var partyNum = Number(raw.partyRaw);
+    var partyOk = raw.partyRaw !== "" && Number.isInteger(partyNum) && partyNum >= 1 && partyNum <= 30;
+    check("party", partyOk, raw.partyRaw === "" ? "Please enter how many people are in your party." : "Please enter a party size of 1 to 30.");
+
+    if (firstInvalid) {
+      var el = $(firstInvalid);
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus({ preventScroll: true });
+      return null;
+    }
+
+    return {
+      name: raw.name,
+      contact: raw.contact,
+      place: raw.place,
+      category: raw.category,
+      plan: raw.plan,
+      planText: (raw.plan && raw.plan !== "Not sure yet") ? raw.plan : "Not sure yet — please recommend",
+      preferred: formatDateTime(raw.preferredRaw),
+      backup: raw.backupRaw ? formatDateTime(raw.backupRaw) : "",
+      party: String(partyNum),
+      notes: raw.notes
+    };
+  }
+
+  function buildRequest(data) {
+    var planText = data.planText;
+    var lines = [
+      "KOREA LOCAL BOOKING CONCIERGE — BOOKING REQUEST",
+      "================================================",
+      "",
+      "TRAVELER",
+      "Name: " + data.name,
+      "Contact: " + data.contact,
+      "",
+      "VENUE",
+      "Place: " + data.place,
+      "Category: " + data.category,
+      "",
+      "BOOKING DETAILS",
+      "Preferred date & time: " + data.preferred,
+      "Backup date & time: " + (data.backup || "Flexible (no backup time given)"),
+      "Party size: " + data.party,
+      "Plan: " + planText,
+      "",
+      "NOTES / ALLERGIES",
+      data.notes || "(none)",
+      ""
+    ];
+    return lines.join("\n");
+  }
+
+  function makeSubject(data) {
+    var shortPlace = data.place.length > 60 ? data.place.slice(0, 57) + "..." : data.place;
+    return "Booking Request — " + shortPlace + " — " + data.name;
+  }
+
+  function flashStatus(message, isWarning) {
+    previewStatus.textContent = message;
+    previewStatus.classList.toggle("warn", !!isWarning);
+  }
+
+  function resetSubmitState() {
+    if (!WEB3FORMS_ACCESS_KEY.trim() || !submitBtn) return;
+    submitBtn.disabled = false;
+    submitBtnLabel.textContent = "Submit Booking Request";
+    submitBtn.classList.remove("sent");
+  }
+
+  function showPreview() {
+    preview.hidden = false;
+    previewText.textContent = currentRequest;
+    resetSubmitState();
+    flashStatus("", false);
+    preview.scrollIntoView({ behavior: "smooth", block: "start" });
+    preview.focus({ preventScroll: true });
+  }
+
+  /* ---------- Generate request ---------- */
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var data = collectAndValidate();
+    if (!data) return;
+    currentData = data;
+    currentSubject = makeSubject(data);
+    currentRequest = buildRequest(data);
+    showPreview();
+  });
+
+  /* ---------- Clear form ---------- */
+  clearBtn.addEventListener("click", function () {
+    form.reset();
+    FIELD_IDS.forEach(function (id) { setError(id, ""); });
+    preview.hidden = true;
+    previewText.textContent = "";
+    currentRequest = "";
+    currentSubject = "";
+    currentData = null;
+    flashStatus("", false);
+    $("name").focus();
+  });
+
+  /* ---------- Clear a field's error as soon as the traveler edits it ---------- */
+  FIELD_IDS.forEach(function (id) {
+    var el = $(id);
+    if (!el) return;
+    function clearIfInvalid() {
+      if (el.getAttribute("aria-invalid") === "true") setError(id, "");
+    }
+    el.addEventListener("input", clearIfInvalid);
+    el.addEventListener("change", clearIfInvalid);
+  });
+
+  /* ---------- Copy to clipboard ---------- */
+  function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return legacyCopy(text); }
+      );
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.left = "-1000px";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function selectPreviewText() {
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(previewText);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      previewText.focus();
+    } catch (err) { /* ignore */ }
+  }
+
+  copyBtn.addEventListener("click", function () {
+    if (!currentRequest) return;
+    copyToClipboard(currentRequest).then(function (ok) {
+      if (ok) {
+        copyBtnLabel.textContent = "Copied!";
+        copyBtn.classList.add("copied");
+        flashStatus("Copied to clipboard. Paste it in WhatsApp, a Reddit DM, Fiverr, or anywhere you like.", false);
+        clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(function () {
+          copyBtnLabel.textContent = "Copy to Clipboard";
+          copyBtn.classList.remove("copied");
+        }, 2200);
+      } else {
+        selectPreviewText();
+        flashStatus("Automatic copy was blocked. The request text is selected — press Ctrl/Cmd + C to copy it.", true);
+      }
+    });
+  });
+
+  /* ---------- Send via email (mailto:) ---------- */
+  emailBtn.addEventListener("click", function () {
+    if (!currentRequest) return;
+    var to = CONCIERGE_EMAIL.trim();
+    var url = "mailto:" + to
+      + "?subject=" + encodeURIComponent(currentSubject)
+      + "&body=" + encodeURIComponent(currentRequest);
+    window.location.href = url;
+    if (to) {
+      flashStatus("Opening your email app with the request pre-filled — just press Send.", false);
+    } else {
+      flashStatus("Opening your email app with the request pre-filled. If the To field is empty, enter the concierge's email address.", true);
+    }
+  });
+
+  /* ---------- Send directly through Web3Forms ---------- */
+  submitBtn.addEventListener("click", function () {
+    if (!currentRequest || !currentData || submitBtn.disabled) return;
+    var accessKey = WEB3FORMS_ACCESS_KEY.trim();
+    if (!accessKey) return;
+
+    submitBtn.disabled = true;
+    submitBtnLabel.textContent = "Sending…";
+    flashStatus("Sending your request…", false);
+
+    var payload = {
+      access_key: accessKey,
+      subject: currentSubject,
+      from_name: WEB3FORMS_FROM_NAME,
+      name: currentData.name,
+      contact: currentData.contact,
+      place: currentData.place,
+      category: currentData.category,
+      preferred_kst: currentData.preferred,
+      backup_kst: currentData.backup || "Flexible (no backup time given)",
+      party_size: currentData.party,
+      plan: currentData.planText,
+      notes: currentData.notes || "(none)",
+      formatted_request: currentRequest
+    };
+
+    // If the traveler gave an email address, set it as the reply-to address
+    // so the concierge can simply hit Reply in the inbox.
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(currentData.contact)) {
+      payload.email = currentData.contact;
+    }
+
+    fetch(WEB3FORMS_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok || (body.success !== true && body.success !== "true")) {
+          var detail = (body && body.message) ? body.message : ("Request failed: " + res.status);
+          throw new Error(detail);
+        }
+        return body;
+      });
+    }).then(function () {
+      submitBtn.classList.add("sent");
+      submitBtnLabel.textContent = "Sent ✓";
+      flashStatus("Request sent! We'll reply to your contact soon.", false);
+    }).catch(function () {
+      submitBtn.disabled = false;
+      submitBtnLabel.textContent = "Submit Booking Request";
+      flashStatus("Something went wrong while sending. Please try again, or use Copy to Clipboard / Send via Email instead.", true);
+    });
+  });
+
+  /* ---------- Pricing buttons: prefill the plan and jump to the form ---------- */
+  var planButtons = document.querySelectorAll(".plan-btn");
+  Array.prototype.forEach.call(planButtons, function (btn) {
+    btn.addEventListener("click", function () {
+      var plan = btn.getAttribute("data-plan") || "";
+      planSelect.value = plan;
+      $("request").scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(function () {
+        var firstEmpty = null;
+        ["name", "contact", "place"].some(function (id) {
+          if (!$(id).value.trim()) { firstEmpty = $(id); return true; }
+          return false;
+        });
+        (firstEmpty || $("name")).focus({ preventScroll: true });
+      }, 450);
+    });
+  });
+
+  /* ---------- Footer: show email if configured + current year ---------- */
+  var footerMail = $("footerMail");
+  var emailConfigured = CONCIERGE_EMAIL.trim();
+  if (emailConfigured && footerMail) {
+    var mailLink = document.createElement("a");
+    mailLink.href = "mailto:" + emailConfigured;
+    mailLink.textContent = emailConfigured;
+    footerMail.appendChild(document.createTextNode(" · Contact: "));
+    footerMail.appendChild(mailLink);
+    footerMail.hidden = false;
+  }
+  var yearEl = $("year");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+})();
+</script>
+</body>
+</html>
